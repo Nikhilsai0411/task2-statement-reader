@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Statement Reader</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SR</div>
+      <div>
+        <h1>Bank Statement Reader</h1>
+        <p class="subtitle">Verify AI column labels against real statement data before storing into one common table</p>
+      </div>
+    </div>
+    <div class="db-pill" id="db-pill">0 statements · 0 rows stored</div>
+  </header>
+
+  <main class="container">
+    <section class="card upload-card">
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-copy">
+          <h2>Upload Bank Statements</h2>
+          <p>Drop one or more <strong>.csv</strong> or <strong>.xlsx</strong> files here, or browse from disk.</p>
+          <p class="drop-note">Up to 3 AI verification attempts per file. Failed files save nothing; duplicate statements are never stored twice.</p>
+        </div>
+        <label class="btn btn-primary" for="file-input">
+          Choose Statement Files
+          <input id="file-input" type="file" accept=".csv,.xlsx,.xlsm" multiple hidden />
+        </label>
+      </div>
+    </section>
+
+    <div class="layout-grid">
+      <section class="card files-card">
+        <div class="card-header">
+          <div>
+            <h2>Files &amp; Status</h2>
+            <p class="card-hint">Select a file to inspect its normalized rows and verification details</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="view-all-rows-btn">View All DB Rows</button>
+        </div>
+        <div id="files-list" class="files-list">
+          <div class="empty-state">No statements uploaded yet.</div>
+        </div>
+      </section>
+
+      <section class="card rows-card">
+        <div class="card-header">
+          <div>
+            <h2 id="detail-title">Normalized Rows</h2>
+            <p id="detail-subtitle" class="card-hint">Upload or select a statement to inspect its rows</p>
+          </div>
+          <a id="download-csv-link" class="btn btn-secondary btn-sm" hidden>Download CSV</a>
+        </div>
+
+        <div id="detail-banner" class="detail-banner" hidden></div>
+        <div id="mapping-strip" class="mapping-strip" hidden></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Txn Date</th>
+                <th>Value Date</th>
+                <th>Narration</th>
+                <th>Reference</th>
+                <th class="num">Debit</th>
+                <th class="num">Credit</th>
+                <th class="num">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="rows-tbody">
+              <tr>
+                <td colspan="8" class="empty-cell">No rows selected.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "Txn Date|Narration|Withdrawal|Deposit|Closing Balance": [
+    "{\"Txn Date\": \"transaction_date\", \"Narration\": \"narration\", \"Withdrawal\": \"debit\", \"Deposit\": \"credit\", \"Closing Balance\": \"balance\"}"
+  ],
+  "Sl No|Date|Particulars|Amount|Balance": [
+    "{\"Sl No\": \"ignore\", \"Date\": \"transaction_date\", \"Partic",
+    "{\"Sl No\": \"ignore\", \"Date\": \"transaction_date\", \"Particulars\": \"narration\", \"Amount\": \"amount\", \"Balance\": \"balance\"}"
+  ],
+  "Tran Dt|Val Dt|Details|Ref|Dr Amt|Cr Amt|Bal": [
+    "{\"Tran Dt\": \"transaction_date\", \"Val Dt\": \"value_date\", \"Details\": \"amount\", \"Ref\": \"reference\", \"Dr Amt\": \"debit\", \"Cr Amt\": \"credit\", \"Bal\": \"balance\"}",
+    "{\"Tran Dt\": \"transaction_date\", \"Val Dt\": \"value_date\", \"Details\": \"narration\", \"Ref\": \"reference\", \"Dr Amt\": \"debit\", \"Cr Amt\": \"credit\", \"Bal\": \"balance\"}"
+  ]
+}
