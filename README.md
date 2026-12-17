@@ -59,11 +59,13 @@ pytest -v
    - Schema checks enforce allowed labels, single `transaction_date`/`narration`, and mutually exclusive `debit`+`credit` vs `amount` (`Dr`/`Cr`).
    - Value checks prove day-first dates, Indian/Western comma-grouped numbers, `Dr`/`Cr` tags on `amount`, and `transaction_date`/`value_date` swap detection via chronological monotonicity.
    - Running balance math (`prev_bal + credit - debit == curr_bal`, checked in oldest-first or newest-first direction consistent with dates) catches subtle mistakes such as swapped `debit`/`credit` or an ignored balance column.
-   - Up to 3 attempts (`attempt=1, 2, 3`) are tried against `fake_ai.label_columns`; after 3 failures, nothing is saved.
+   - Up to 3 attempts (`attempt=1, 2, 3`) are tried against the active column-labeling backend (`statement_reader/ollama_ai.py` using fine-tuned `statement-mapper` with JSON Schema `format` constraints by default, or `fake_ai.label_columns` when `AI_BACKEND=fake`); after 3 failures, nothing is saved.
 3. **Byte-level & normalized-content deduplication (`statement_reader/db.py`)**:
    - SQLite stores both `file_hash` (SHA-256 of raw file bytes) and `content_hash` (SHA-256 of normalized ordered rows). Re-uploading the same statement under a new filename or re-exported line endings will never store duplicate rows.
 
 ## Known Limitations & What Could Break
+
+- **Local Ollama dependency by default**: Unless `AI_BACKEND=fake` is set, Ollama must be running locally with the `statement-mapper` model registered (`ollama list`).
 
 - **Legacy `.xls` files**: `openpyxl` supports `.xlsx`/`.xlsm` natively; binary `.xls` files are rejected with a clear message asking for `.xlsx` or `.csv`.
 - **Statements with inconsistent running balances**: If an unseen bank includes mid-statement rounding adjustments larger than `0.05` or omits running balances while having non-monotonic transaction dates, the balance consistency guard will reject the mapping.
