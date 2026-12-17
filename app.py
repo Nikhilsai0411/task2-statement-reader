@@ -14,7 +14,6 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from fake_ai import label_columns
 from statement_reader.db import (
     find_duplicate_statement,
     get_statement_with_rows,
@@ -23,6 +22,7 @@ from statement_reader.db import (
     list_statements,
     save_statement,
 )
+from statement_reader.ollama_ai import get_default_label_fn
 from statement_reader.parser import StatementParseError, extract_statement_table
 from statement_reader.validator import (
     StatementProcessingError,
@@ -36,10 +36,11 @@ DEFAULT_DB_PATH = Path(os.environ.get("STATEMENTS_DB_PATH", str(BASE_DIR / "stat
 
 def create_app(
     db_path: Path | str = DEFAULT_DB_PATH,
-    label_fn: Callable[[list[str], list[list[str]], int], str] = label_columns,
+    label_fn: Callable[[list[str], list[list[str]], int], str] | None = None,
 ) -> FastAPI:
     """Application factory allowing tests to inject isolated DBs and AI functions."""
     resolved_db = Path(db_path)
+    active_label_fn = label_fn if label_fn is not None else get_default_label_fn()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -153,7 +154,7 @@ def create_app(
             table = extract_statement_table(raw_bytes, filename)
             normalized = process_statement_with_ai(
                 table,
-                label_fn,
+                active_label_fn,
                 filename=filename,
                 file_hash=file_hash,
                 max_attempts=3,

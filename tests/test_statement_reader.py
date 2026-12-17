@@ -273,3 +273,54 @@ def test_fastapi_upload_deduplication_even_with_new_filename(tmp_path: Path) -> 
         csv_dl = client.get(f"/api/statements/{stmt_a_id}/csv")
         assert csv_dl.status_code == 200
         assert csv_dl.content == EXPECTED_BANK_A.read_bytes()
+
+
+def test_ollama_adapter_schema_and_error_handling(monkeypatch) -> None:
+    import httpx
+    from statement_reader import ollama_ai
+
+    captured: dict[str, object] = {}
+
+    class FakeResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, object]:
+            return {
+                "message": {
+                    "content": json.dumps(
+                        {
+                            "Date": "transaction_date",
+                            "Memo": "narration",
+                            "Out": "debit",
+                            "In": "credit",
+                            "Bal": "balance",
+                        }
+                    )
+                }
+            }
+
+    def fake_post(url: str, json: dict[str, object], timeout: float) -> FakeResponse:
+        captured["url"] = url
+        captured["payload"] = json
+        captured["timeout"] = timeout
+        return FakeResponse()
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    reply = ollama_ai.label_columns(
+        ["Date", "Memo", "Out", "In", "Bal"],
+        [["01/04/2025", "SALARY", "", "1000.00", "1000.00"]],
+        attempt=1,
+    )
+    assert json.loads(reply)["Date"] == "transaction_date"
+    payload = captured["payload"]
+    assert payload["model"] == "statement-mapper"
+    assert payload["format"]["required"] == ["Date", "Memo", "Out", "In", "Bal"]
+    assert payload["options"]["temperature"] == 0.0
+
+    def failing_post(*args, **kwargs):
+        raise httpx.ConnectError("Connection refused")
+
+    monkeypatch.setattr(httpx, "post", failing_post)
+    err_reply = ollama_ai.label_columns(["Date"], [["01/04/2025"]], attempt=1)
+    assert "Could not reach Ollama" in err_reply

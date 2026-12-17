@@ -7,7 +7,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-from fake_ai import label_columns
+from statement_reader.ollama_ai import get_default_label_fn
 from statement_reader.parser import StatementParseError, extract_statement_table
 from statement_reader.validator import (
     StatementProcessingError,
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         table = extract_statement_table(raw_bytes, input_path.name)
         statement = process_statement_with_ai(
             table,
-            label_columns,
+            get_default_label_fn(),
             filename=input_path.name,
             file_hash=file_hash,
             max_attempts=3,

@@ -1,6 +1,15 @@
 # Task 2: Bank Statement Reader
 
-Reads heterogeneous bank statements (CSV with varying separators or Excel `.xlsx`) into one common normalized table, using `fake_ai.py` to propose column labels and verifying every label against the actual file data before trusting or storing it.
+Reads heterogeneous bank statements (CSV with varying separators or Excel `.xlsx`) into one common normalized table, using a fine-tuned local Ollama model (`statement-mapper`) to propose column labels and verifying every label against the actual file data before trusting or storing it.
+
+## Prerequisites (Local Ollama Model)
+
+This project defaults to the local Ollama model `statement-mapper` at `http://127.0.0.1:11434/api/chat` (`statement_reader/ollama_ai.py`):
+- Ensure Ollama is running and the `statement-mapper` model is registered (`ollama list`).
+- Optional overrides via environment variables:
+  - `OLLAMA_MODEL` (default: `statement-mapper`)
+  - `OLLAMA_URL` (default: `http://127.0.0.1:11434/api/chat`)
+  - `AI_BACKEND=fake` (switches back to the offline `fake_ai.py` stub if needed)
 
 ## Setup
 
